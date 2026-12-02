@@ -5,6 +5,7 @@ from collections import OrderedDict
 from giftless_client import LfsClient
 from werkzeug.datastructures import FileStorage as FlaskFileStorage
 from ckanext.saml2auth.interfaces import ISaml2Auth
+from ckanext.scheming.helpers import scheming_get_dataset_schema
 
 import ckan.plugins as p
 import ckan.model.license as core_licenses
@@ -130,7 +131,7 @@ class UNAIDSPlugin(p.SingletonPlugin, DefaultTranslation):
     def dataset_facets(self, facet_dict, package_type):
         new_fd = OrderedDict()
         new_fd["geo-location"] = p.toolkit._("Locations")
-        new_fd["type_name"] = p.toolkit._("Data Types")
+        new_fd["dataset_type"] = p.toolkit._("Data Types")
         new_fd["tags"] = p.toolkit._("Tags")
         new_fd["year"] = p.toolkit._("Years")
         new_fd["organization"] = p.toolkit._("Organizations")
@@ -139,6 +140,20 @@ class UNAIDSPlugin(p.SingletonPlugin, DefaultTranslation):
 
     def organization_facets(self, facet_dict, org_type, package_type):
         return facet_dict
+
+    # IPackageController
+    def after_dataset_search(self, search_results, search_params):
+        """Show each dataset type's schema name in the "Data Types" facet
+        instead of its slug (e.g. "Country HIV Estimates 2026" rather than
+        "country-estimates-26"). CKAN sorts facet items by display_name
+        after this hook runs."""
+        facet = search_results.get("search_facets", {}).get("dataset_type")
+        if facet:
+            for item in facet.get("items", []):
+                schema = scheming_get_dataset_schema(item["name"])
+                if schema and schema.get("name"):
+                    item["display_name"] = schema["name"]
+        return search_results
 
     # ITemplateHelpers
     def get_helpers(self):
