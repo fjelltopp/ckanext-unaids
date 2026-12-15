@@ -469,7 +469,7 @@ a.dropdown-item{
   position: relative;
   width: 100%;
   margin-bottom: 20px;
-  height: 74px;
+  min-height: 74px;
 }
 
 .template-button i,
@@ -866,7 +866,10 @@ div.ckanext-datapreview{
 }
 
 .homepage .help-panel{
-  padding: 60px 0px;
+  /* Size to its content; the generic `.homepage [role=main]` min-height
+     would otherwise leave a large gap below the single button. */
+  min-height: 0;
+  padding: 40px 0px;
 }
 
 .no-top-padding {
