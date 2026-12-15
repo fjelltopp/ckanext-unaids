@@ -227,3 +227,20 @@ class TestResourceLastModified(object):
             resource_with_link_and_updated_metadata, current=resource_with_link
         )
         assert 'last_modified' not in resource_with_link_and_updated_metadata
+
+
+@pytest.mark.usefixtures('clean_db', 'clean_index', 'with_plugins')
+def test_dataset_type_facet_shows_schema_name():
+    factories.Dataset(type='test-schema')
+
+    result = call_action(
+        'package_search',
+        **{'facet.field': '["dataset_type"]', 'include_private': True}
+    )
+
+    items = result['search_facets']['dataset_type']['items']
+    assert items == [{
+        'name': 'test-schema',
+        'display_name': 'Test Schema',
+        'count': 1,
+    }]
