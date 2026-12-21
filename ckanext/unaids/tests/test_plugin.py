@@ -229,6 +229,8 @@ class TestResourceLastModified(object):
         assert 'last_modified' not in resource_with_link_and_updated_metadata
 
 
+@pytest.mark.ckan_config(
+    'ckan.plugins', 'unaids activity ytp_request scheming_datasets versions')
 @pytest.mark.usefixtures('clean_db', 'clean_index', 'with_plugins')
 def test_dataset_type_facet_shows_schema_name():
     factories.Dataset(type='test-schema')
